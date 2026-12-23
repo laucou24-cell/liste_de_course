@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Liste de Courses de Noël</title>
+  <title>Ma Liste de Courses</title>
   <style>
     /* Palette vert sapin, or & crème */
     :root {
@@ -428,6 +428,69 @@
       transform: scale(0.97);
     }
 
+    .delete-btn {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #a09a8c;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .delete-btn:hover,
+    .delete-btn:active {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .brand-kicker-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--or-light);
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .brand-kicker-btn:hover {
+      text-decoration: underline;
+    }
+
+    .reset-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .btn-warning-outline {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--or);
+      background: var(--or-light);
+      color: var(--sapin-dark);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .empty-state {
       max-width: 420px;
       margin: 28px auto;
@@ -673,8 +736,11 @@
     <div class="header-inner">
       <div class="header-top">
         <div>
-          <p class="brand-kicker">Menu de fête • Paris 13e</p>
-          <h1 class="app-title">Liste de Courses de Noël</h1>
+          <button type="button" id="btn-edit-subtitle" class="brand-kicker-btn" title="Modifier le sous-titre">
+            <span id="app-subtitle">Paris 13e • Courses &amp; Budget</span>
+            <span aria-hidden="true">&#9998;</span>
+          </button>
+          <h1 class="app-title">Ma Liste de Courses</h1>
         </div>
       </div>
 
@@ -807,24 +873,48 @@
           <input id="scan-price" type="number" step="0.01" min="0" value="0.00" class="form-input" required>
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn-secondary" data-close="modal-scan">Fermer</button>
+          <button type="button" class="btn-secondary" data-close="modal-scan">Annuler</button>
           <button type="submit" class="btn-primary">Ajouter à la liste</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Modale : Réinitialiser -->
+  <!-- Modale : Réinitialiser (3 options) -->
   <div id="modal-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-reset">
     <div class="modal-sheet" style="text-align: center;">
-      <h2 id="title-reset" class="modal-title" style="margin-bottom: 8px;">Réinitialiser les cases ?</h2>
-      <p style="font-size: 13.5px; color: var(--text-muted); margin: 0 0 16px;">
-        Tous les articles seront décochés. Tes ajouts et tes prix modifiés seront conservés.
+      <h2 id="title-reset" class="modal-title" style="margin-bottom: 6px;">Options de réinitialisation</h2>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin: 0 0 12px;">
+        Choisis comment tu veux remettre ta liste à jour :
       </p>
+      <div class="reset-options">
+        <button type="button" id="btn-confirm-uncheck" class="btn-primary">Tout décocher (garder les articles)</button>
+        <button type="button" id="btn-confirm-clear" class="btn-danger">Vider toute la liste (feuille blanche)</button>
+        <button type="button" id="btn-confirm-restore" class="btn-warning-outline">Restaurer la liste de fête par défaut (47)</button>
+      </div>
       <div class="modal-actions">
         <button type="button" class="btn-secondary" data-close="modal-reset">Annuler</button>
-        <button type="button" id="btn-confirm-reset" class="btn-danger">Décocher tout</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modale : Modifier le sous-titre -->
+  <div id="modal-subtitle" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-subtitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="title-subtitle" class="modal-title">Modifier le sous-titre</h2>
+        <button type="button" class="modal-close" data-close="modal-subtitle" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="form-subtitle">
+        <div class="form-group">
+          <label for="subtitle-input" class="form-label">Sous-titre (ex : Courses de la semaine, Dîner...)</label>
+          <input id="subtitle-input" type="text" class="form-input" placeholder="Paris 13e • Courses & Budget" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="modal-subtitle">Annuler</button>
+          <button type="submit" class="btn-primary">Enregistrer</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -898,7 +988,7 @@
         { id: 'c10', store: 'carrefour', name: 'Pain frais / campagne / noix', price: 3.50, checked: false },
 
         // Picard
-        { id: 'p1', store: 'picard', name: 'Apéritifs / entrées / accompagnements Picard', price: 15.00, checked: false },
+        { id: 'p1', store: 'picard', name: 'Apéritifs / entrées / accompagnements Picard (à compléter)', price: 15.00, checked: false },
 
         // Monoprix
         { id: 'm1', store: 'monoprix', name: 'Planche de fromages (Brie/Comté/Chèvre/Bleu)', price: 18.00, checked: false },
@@ -909,9 +999,9 @@
       function loadItems() {
         try {
           var raw = window.localStorage.getItem(STORAGE_ITEMS_KEY);
-          if (raw) {
+          if (raw !== null) {
             var parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            if (Array.isArray(parsed)) return parsed;
           }
         } catch (e) {
           // Ignore les restrictions de stockage
@@ -932,12 +1022,15 @@
           var raw = window.localStorage.getItem(STORAGE_PREFS_KEY);
           if (raw) {
             var parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') return parsed;
+            if (parsed && typeof parsed === 'object') {
+              if (!parsed.subtitle) parsed.subtitle = 'Paris 13e • Courses & Budget';
+              return parsed;
+            }
           }
         } catch (e) {
           // Ignore
         }
-        return { activeStore: 'all', hideChecked: false };
+        return { activeStore: 'all', hideChecked: false, subtitle: 'Paris 13e • Courses & Budget' };
       }
 
       function savePrefs() {
@@ -980,6 +1073,7 @@
       var elBudgetRem = document.getElementById('budget-remaining');
       var elBudgetChecked = document.getElementById('budget-checked');
       var elToggleBtn = document.getElementById('btn-toggle-checked');
+      var elSubtitle = document.getElementById('app-subtitle');
 
       // Remplir les menus déroulants des magasins
       function populateStoreSelects() {
@@ -1098,6 +1192,7 @@
             html +=     '<span class="item-name">' + escapeHtml(it.name) + '</span>';
             html +=   '</label>';
             html +=   '<button type="button" class="price-btn" data-price-id="' + escapeHtml(it.id) + '" title="Modifier le prix">' + formatEuro(it.price) + '</button>';
+            html +=   '<button type="button" class="delete-btn" data-delete-id="' + escapeHtml(it.id) + '" title="Supprimer cet article" aria-label="Supprimer">&times;</button>';
             html += '</div>';
           }
 
@@ -1107,6 +1202,18 @@
 
         elList.innerHTML = html;
         if (totalShown === 0) {
+          var emptyTitle = elEmpty.querySelector('h3');
+          var emptyText = elEmpty.querySelector('p');
+          var emptyBtn = document.getElementById('btn-show-checked-empty');
+          if (items.length === 0) {
+            emptyTitle.textContent = 'Ta liste est vide';
+            emptyText.textContent = 'Ajoute un article avec « + Ajouter » ou restaure la liste de fête via « Réinitialiser ».';
+            emptyBtn.classList.add('hidden');
+          } else {
+            emptyTitle.textContent = 'Tout est coché !';
+            emptyText.textContent = 'Tous les articles de cette vue sont déjà cochés.';
+            emptyBtn.classList.remove('hidden');
+          }
           elEmpty.classList.remove('hidden');
         } else {
           elEmpty.classList.add('hidden');
@@ -1136,9 +1243,21 @@
             openPriceModal(id);
           });
         }
+
+        // Écouteurs suppression individuelle
+        var deleteBtns = elList.querySelectorAll('[data-delete-id]');
+        for (var d = 0; d < deleteBtns.length; d++) {
+          deleteBtns[d].addEventListener('click', function () {
+            var id = this.getAttribute('data-delete-id');
+            items = items.filter(function (it) { return it.id !== id; });
+            saveItems();
+            render();
+          });
+        }
       }
 
       function render() {
+        elSubtitle.textContent = prefs.subtitle || 'Paris 13e • Courses & Budget';
         renderTabs();
         renderStats();
         renderList();
@@ -1215,7 +1334,10 @@
       function openPriceModal(id) {
         var found = null;
         for (var i = 0; i < items.length; i++) {
-          if (items[i].id === id) { found = items[i]; break; }
+          if (items[i].id === id) {
+            found = items[i];
+            break;
+          }
         }
         if (!found) return;
         editingPriceId = id;
@@ -1223,9 +1345,7 @@
         document.getElementById('edit-price-input').value = (Number(found.price) || 0).toFixed(2);
         openModal('modal-price');
         setTimeout(function () {
-          var input = document.getElementById('edit-price-input');
-          input.focus();
-          input.select();
+          document.getElementById('edit-price-input').focus();
         }, 80);
       }
 
@@ -1233,9 +1353,10 @@
         e.preventDefault();
         if (!editingPriceId) return;
         var newPrice = parseFloat(document.getElementById('edit-price-input').value);
+        if (isNaN(newPrice) || newPrice < 0) newPrice = 0;
         for (var i = 0; i < items.length; i++) {
           if (items[i].id === editingPriceId) {
-            items[i].price = isNaN(newPrice) ? 0 : Math.max(0, newPrice);
+            items[i].price = newPrice;
             break;
           }
         }
@@ -1245,17 +1366,52 @@
         render();
       });
 
-      // Modale Réinitialiser
+      // Modale Réinitialiser (3 options)
       document.getElementById('btn-open-reset').addEventListener('click', function () {
         openModal('modal-reset');
       });
 
-      document.getElementById('btn-confirm-reset').addEventListener('click', function () {
+      document.getElementById('btn-confirm-uncheck').addEventListener('click', function () {
         for (var i = 0; i < items.length; i++) {
           items[i].checked = false;
         }
         saveItems();
         closeModal('modal-reset');
+        render();
+      });
+
+      document.getElementById('btn-confirm-clear').addEventListener('click', function () {
+        items = [];
+        saveItems();
+        closeModal('modal-reset');
+        render();
+      });
+
+      document.getElementById('btn-confirm-restore').addEventListener('click', function () {
+        items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        prefs.activeStore = 'all';
+        prefs.hideChecked = false;
+        saveItems();
+        savePrefs();
+        closeModal('modal-reset');
+        render();
+      });
+
+      // Modale Modifier le sous-titre
+      document.getElementById('btn-edit-subtitle').addEventListener('click', function () {
+        document.getElementById('subtitle-input').value = prefs.subtitle || 'Paris 13e • Courses & Budget';
+        openModal('modal-subtitle');
+        setTimeout(function () {
+          document.getElementById('subtitle-input').focus();
+        }, 80);
+      });
+
+      document.getElementById('form-subtitle').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var val = document.getElementById('subtitle-input').value.trim();
+        prefs.subtitle = val || 'Paris 13e • Courses & Budget';
+        savePrefs();
+        closeModal('modal-subtitle');
         render();
       });
 
