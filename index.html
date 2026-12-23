@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Liste de Courses de Noël</title>
+  <style>
+    /* Palette vert sapin, or & crème */
+    :root {
+      --sapin-dark: #143d29;
+      --sapin: #1b4d3e;
+      --sapin-light: #266350;
+      --sapin-soft: #e9f1ed;
+      --or: #d4a843;
+      --or-light: #f6ecd2;
+      --or-dark: #b38928;
+      --creme: #f8f6f0;
+      --card: #ffffff;
+      --border: #e5dfd1;
+      --text: #1f2933;
+      --text-muted: #5c6670;
+      --danger: #8b2635;
+      --danger-soft: #f9ebed;
+      --radius: 14px;
+      --shadow-sm: 0 2px 8px rgba(20, 61, 41, 0.06);
+      --shadow-md: 0 6px 20px rgba(20, 61, 41, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--creme);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100vh;
+    }
+
+    body {
+      padding-bottom: 48px;
+    }
+
+    /* En-tête compact & sticky */
+    .app-header {
+      background: linear-gradient(160deg, var(--sapin-dark) 0%, var(--sapin) 100%);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-md);
+      border-bottom: 2px solid var(--or);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 14px 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--or-light);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .app-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 2px 0 0;
+      color: #fff;
+      letter-spacing: 0.01em;
+    }
+
+    /* Barre de progression */
+    .progress-wrap {
+      margin-top: 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--or-light);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--or) 0%, #f1cf74 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease-out;
+    }
+
+    /* Résumé budgétaire */
+    .budget-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      background: rgba(12, 36, 25, 0.45);
+      border: 1px solid rgba(212, 168, 67, 0.35);
+      border-radius: 12px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+
+    .budget-cell {
+      padding: 0 4px;
+    }
+
+    .budget-cell:nth-child(2) {
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .budget-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--or-light);
+      opacity: 0.9;
+    }
+
+    .budget-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .budget-val.remaining { color: #f6d57a; }
+    .budget-val.checked { color: #8be0b5; }
+
+    /* Onglets de filtrage par magasin */
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .tab-btn:active {
+      transform: scale(0.96);
+    }
+
+    .tab-btn.active {
+      background: var(--creme);
+      color: var(--sapin-dark);
+      border-color: var(--creme);
+    }
+
+    .tab-count {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--or-light);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--sapin);
+      color: #fff;
+    }
+
+    /* Barre d'actions */
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .action-btn {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .action-btn.primary {
+      background: var(--or);
+      color: var(--sapin-dark);
+      border-color: var(--or);
+    }
+
+    .action-btn.active-toggle {
+      background: rgba(212, 168, 67, 0.25);
+      border-color: var(--or);
+      color: var(--or-light);
+    }
+
+    .action-btn.danger-outline {
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #f9d7dc;
+    }
+
+    /* Contenu principal */
+    .main-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .store-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .store-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 4px;
+      gap: 10px;
+    }
+
+    .store-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .store-badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--or-light);
+      color: var(--sapin-dark);
+      border: 1px solid rgba(212, 168, 67, 0.45);
+    }
+
+    .store-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--sapin-dark);
+      margin: 0;
+    }
+
+    .store-subtotal {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .store-total-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sapin);
+    }
+
+    .store-rem-val {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .items-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 12px;
+      border-bottom: 1px solid #f0ece2;
+      transition: background 0.15s, opacity 0.2s;
+    }
+
+    .item-row:last-child {
+      border-bottom: none;
+    }
+
+    .item-row.checked {
+      background: #f5f3ec;
+      opacity: 0.65;
+    }
+
+    .item-check-label {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item-checkbox-native {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid #c6bfb0;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      font-size: 13px;
+      font-weight: 900;
+      transition: all 0.15s ease;
+    }
+
+    .item-row.checked .check-circle {
+      background: var(--sapin);
+      border-color: var(--sapin);
+      color: #fff;
+    }
+
+    .item-name {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .item-row.checked .item-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .price-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--creme);
+      color: var(--sapin-dark);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      min-width: 68px;
+      text-align: right;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .price-btn:hover,
+    .price-btn:active {
+      background: var(--or-light);
+      border-color: var(--or);
+      transform: scale(0.97);
+    }
+
+    .empty-state {
+      max-width: 420px;
+      margin: 28px auto;
+      text-align: center;
+      padding: 24px 18px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .empty-state h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--sapin-dark);
+      margin: 6px 0 6px;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      font-size: 13.5px;
+      margin: 0 0 14px;
+    }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(12, 30, 21, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      background: var(--creme);
+      width: 100%;
+      max-width: 460px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      border-top: 3px solid var(--or);
+      padding: 18px 16px 22px;
+      box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--or);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--sapin-dark);
+      margin: 0;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sapin);
+      margin-bottom: 5px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--sapin);
+      box-shadow: 0 0 0 2px rgba(27, 77, 62, 0.16);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--sapin);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--danger);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Scanner caméra */
+    .scanner-box {
+      background: #10241b;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(212, 168, 67, 0.45);
+      margin-bottom: 12px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--or-light);
+      text-align: center;
+      padding: 10px;
+    }
+
+    .scanner-video {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .scanner-video.active {
+      display: block;
+    }
+
+    .scanner-status {
+      font-size: 12.5px;
+      color: var(--or-light);
+      margin-top: 6px;
+    }
+
+    .scanner-btn-cam {
+      margin-top: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--or);
+      background: var(--or);
+      color: var(--sapin-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .barcode-pill {
+      display: none;
+      margin-top: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--sapin-soft);
+      color: var(--sapin-dark);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--sapin);
+    }
+
+    .barcode-pill.visible {
+      display: inline-block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête compact -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div>
+          <p class="brand-kicker">Menu de fête • Paris 13e</p>
+          <h1 class="app-title">Liste de Courses de Noël</h1>
+        </div>
+      </div>
+
+      <!-- Barre de progression -->
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progress-text">0 / 0 article coché</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Résumé budget temps réel -->
+      <div class="budget-grid">
+        <div class="budget-cell">
+          <div class="budget-label">Total estimé</div>
+          <div id="budget-total" class="budget-val">0,00 €</div>
+        </div>
+        <div class="budget-cell">
+          <div class="budget-label">Restant</div>
+          <div id="budget-remaining" class="budget-val remaining">0,00 €</div>
+        </div>
+        <div class="budget-cell">
+          <div class="budget-label">Coché</div>
+          <div id="budget-checked" class="budget-val checked">0,00 €</div>
+        </div>
+      </div>
+
+      <!-- Onglets magasins -->
+      <nav id="tabs-bar" class="tabs-bar" aria-label="Filtrer par magasin"></nav>
+
+      <!-- Barre d'actions -->
+      <div class="actions-bar">
+        <button type="button" id="btn-toggle-checked" class="action-btn">Masquer les articles cochés</button>
+        <button type="button" id="btn-open-add" class="action-btn primary">+ Ajouter</button>
+        <button type="button" id="btn-open-scan" class="action-btn">Scanner / Ajout rapide</button>
+        <button type="button" id="btn-open-reset" class="action-btn danger-outline">Réinitialiser</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Liste des articles par magasin -->
+  <main id="shopping-list" class="main-container"></main>
+
+  <div id="empty-state" class="empty-state hidden">
+    <h3>Tout est coché !</h3>
+    <p>Tous les articles de cette vue sont déjà cochés.</p>
+    <button type="button" id="btn-show-checked-empty" class="btn-primary">Afficher les articles cochés</button>
+  </div>
+
+  <!-- Modale : + Ajouter un article -->
+  <div id="modal-add" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-add">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="title-add" class="modal-title">Ajouter un article</h2>
+        <button type="button" class="modal-close" data-close="modal-add" aria-label="Fermer">&times;</button>
+      </div>
+      <form id="form-add">
+        <div class="form-group">
+          <label for="add-store" class="form-label">Magasin</label>
+          <select id="add-store" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="add-name" class="form-label">Nom de l'article</label>
+          <input id="add-name" type="text" class="form-input" placeholder="Ex : Pain d'épices, clémentines..." required>
+        </div>
+        <div class="form-group">
+          <label for="add-price" class="form-label">Prix estimé (€)</label>
+          <input id="add-price" type="number" step="0.01" min="0" value="2.50" class="form-input" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="modal-add">Annuler</button>
+          <button type="submit" class="btn-primary">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Modifier le prix -->
+  <div id="modal-price" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-price">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="title-price" class="modal-title">Modifier le prix</h2>
+        <button type="button" class="modal-close" data-close="modal-price" aria-label="Fermer">&times;</button>
+      </div>
+      <p id="price-item-label" style="margin: 0 0 12px; font-size: 13.5px; color: var(--text-muted);"></p>
+      <form id="form-price">
+        <div class="form-group">
+          <label for="edit-price-input" class="form-label">Nouveau prix (€)</label>
+          <input id="edit-price-input" type="number" step="0.01" min="0" class="form-input" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="modal-price">Annuler</button>
+          <button type="submit" class="btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Scanner / Ajout rapide -->
+  <div id="modal-scan" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-scan">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="title-scan" class="modal-title">Scanner / Ajout rapide</h2>
+        <button type="button" class="modal-close" data-close="modal-scan" aria-label="Fermer">&times;</button>
+      </div>
+
+      <div class="scanner-box">
+        <video id="scanner-video" class="scanner-video" playsinline muted></video>
+        <div id="scanner-status" class="scanner-status">
+          Pointe un code-barres avec ta caméra (si supporté) ou utilise l'ajout rapide ci-dessous.
+        </div>
+        <button type="button" id="btn-start-cam" class="scanner-btn-cam">Activer la caméra</button>
+        <div id="barcode-result" class="barcode-pill"></div>
+      </div>
+
+      <form id="form-scan-add">
+        <div class="form-group">
+          <label for="scan-name" class="form-label">Nom du produit</label>
+          <input id="scan-name" type="text" class="form-input" placeholder="Ex : Foie gras, chocolat..." required>
+        </div>
+        <div class="form-group">
+          <label for="scan-store" class="form-label">Magasin</label>
+          <select id="scan-store" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="scan-price" class="form-label">Prix en rayon (€)</label>
+          <input id="scan-price" type="number" step="0.01" min="0" value="0.00" class="form-input" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-close="modal-scan">Fermer</button>
+          <button type="submit" class="btn-primary">Ajouter à la liste</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale : Réinitialiser -->
+  <div id="modal-reset" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="title-reset">
+    <div class="modal-sheet" style="text-align: center;">
+      <h2 id="title-reset" class="modal-title" style="margin-bottom: 8px;">Réinitialiser les cases ?</h2>
+      <p style="font-size: 13.5px; color: var(--text-muted); margin: 0 0 16px;">
+        Tous les articles seront décochés. Tes ajouts et tes prix modifiés seront conservés.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close="modal-reset">Annuler</button>
+        <button type="button" id="btn-confirm-reset" class="btn-danger">Décocher tout</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Clés de sauvegarde locale
+      var STORAGE_ITEMS_KEY = 'noel_liste_items_v1';
+      var STORAGE_PREFS_KEY = 'noel_liste_prefs_v1';
+
+      // Magasins
+      var STORES = [
+        { id: 'tang', name: 'Tang Frères', badge: 'Poisson & Asie' },
+        { id: 'lidl', name: 'Lidl', badge: 'Crèmerie & Basiques' },
+        { id: 'carrefour', name: 'Carrefour', badge: 'Épicerie & Pain' },
+        { id: 'picard', name: 'Picard', badge: 'Surgelés' },
+        { id: 'monoprix', name: 'Monoprix', badge: 'Fromages & Boissons' }
+      ];
+
+      // Données intégrées par défaut
+      var DEFAULT_ITEMS = [
+        // Tang Frères
+        { id: 't1', store: 'tang', name: '1 beau filet de saumon frais (gravlax)', price: 18.00, checked: false },
+        { id: 't2', store: 'tang', name: 'Matcha en poudre', price: 8.50, checked: false },
+        { id: 't3', store: 'tang', name: 'Sauce soja', price: 2.80, checked: false },
+        { id: 't4', store: 'tang', name: 'Coriandre fraîche', price: 1.20, checked: false },
+        { id: 't5', store: 'tang', name: 'Aneth fraîche', price: 1.50, checked: false },
+        { id: 't6', store: 'tang', name: 'Piment oiseau', price: 1.50, checked: false },
+        { id: 't7', store: 'tang', name: 'Flocons de piment', price: 2.50, checked: false },
+        { id: 't8', store: 'tang', name: 'Citrons verts (3 à 4)', price: 2.00, checked: false },
+
+        // Lidl
+        { id: 'l1', store: 'lidl', name: 'Œufs (boîte de 10)', price: 2.60, checked: false },
+        { id: 'l2', store: 'lidl', name: 'Beurre doux 750 g', price: 6.50, checked: false },
+        { id: 'l3', store: 'lidl', name: 'Mascarpone 250 g', price: 2.50, checked: false },
+        { id: 'l4', store: 'lidl', name: 'Crème liquide entière 30% 20 cl', price: 1.50, checked: false },
+        { id: 'l5', store: 'lidl', name: 'Farine T45 1 kg', price: 0.90, checked: false },
+        { id: 'l6', store: 'lidl', name: 'Lait 1 L', price: 1.10, checked: false },
+        { id: 'l7', store: 'lidl', name: 'Yaourt soja nature ou grec', price: 1.80, checked: false },
+        { id: 'l8', store: 'lidl', name: 'Levure chimique', price: 0.80, checked: false },
+        { id: 'l9', store: 'lidl', name: 'Levure boulangère fraîche', price: 0.60, checked: false },
+        { id: 'l10', store: 'lidl', name: 'Chocolat noir 100 g', price: 1.50, checked: false },
+        { id: 'l11', store: 'lidl', name: 'Cacao en poudre', price: 2.50, checked: false },
+        { id: 'l12', store: 'lidl', name: 'Praliné ou noisettes concassées', price: 3.00, checked: false },
+        { id: 'l13', store: 'lidl', name: 'Sucre blanc', price: 1.30, checked: false },
+        { id: 'l14', store: 'lidl', name: 'Sucre roux', price: 1.80, checked: false },
+        { id: 'l15', store: 'lidl', name: 'Sucre glace', price: 1.20, checked: false },
+        { id: 'l16', store: 'lidl', name: 'Miel', price: 3.50, checked: false },
+        { id: 'l17', store: 'lidl', name: 'Huile neutre', price: 2.00, checked: false },
+        { id: 'l18', store: 'lidl', name: "Huile d'olive", price: 6.00, checked: false },
+        { id: 'l19', store: 'lidl', name: 'Pommes de terre 1 kg', price: 1.80, checked: false },
+        { id: 'l20', store: 'lidl', name: '1 orange', price: 0.60, checked: false },
+        { id: 'l21', store: 'lidl', name: '1 mandarine', price: 0.40, checked: false },
+        { id: 'l22', store: 'lidl', name: '1 grenade', price: 1.80, checked: false },
+        { id: 'l23', store: 'lidl', name: '1 oignon rouge', price: 0.50, checked: false },
+        { id: 'l24', store: 'lidl', name: 'Échalotes', price: 1.50, checked: false },
+        { id: 'l25', store: 'lidl', name: "1 tête d'ail", price: 1.00, checked: false },
+        { id: 'l26', store: 'lidl', name: 'Pistaches vertes non salées', price: 3.50, checked: false },
+
+        // Carrefour
+        { id: 'c1', store: 'carrefour', name: 'Babeurre / Lait ribot (optionnel)', price: 1.80, checked: false },
+        { id: 'c2', store: 'carrefour', name: 'Farine de sarrasin (optionnel)', price: 2.20, checked: false },
+        { id: 'c3', store: 'carrefour', name: 'Thé rooibos', price: 3.50, checked: false },
+        { id: 'c4', store: 'carrefour', name: "Eau de fleur d'oranger", price: 2.50, checked: false },
+        { id: 'c5', store: 'carrefour', name: 'Vanille gousse/extrait', price: 4.50, checked: false },
+        { id: 'c6', store: 'carrefour', name: 'Gros sel', price: 1.20, checked: false },
+        { id: 'c7', store: 'carrefour', name: 'Fleur de sel', price: 3.50, checked: false },
+        { id: 'c8', store: 'carrefour', name: 'Poivre du moulin', price: 3.00, checked: false },
+        { id: 'c9', store: 'carrefour', name: 'Thym frais', price: 1.80, checked: false },
+        { id: 'c10', store: 'carrefour', name: 'Pain frais / campagne / noix', price: 3.50, checked: false },
+
+        // Picard
+        { id: 'p1', store: 'picard', name: 'Apéritifs / entrées / accompagnements Picard', price: 15.00, checked: false },
+
+        // Monoprix
+        { id: 'm1', store: 'monoprix', name: 'Planche de fromages (Brie/Comté/Chèvre/Bleu)', price: 18.00, checked: false },
+        { id: 'm2', store: 'monoprix', name: 'Boissons festives / vin / sans alcool', price: 15.00, checked: false }
+      ];
+
+      // Accès sécurisé au localStorage
+      function loadItems() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_ITEMS_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) {
+          // Ignore les restrictions de stockage
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+      }
+
+      function saveItems() {
+        try {
+          window.localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
+        } catch (e) {
+          // Ignore les restrictions de stockage
+        }
+      }
+
+      function loadPrefs() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_PREFS_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (e) {
+          // Ignore
+        }
+        return { activeStore: 'all', hideChecked: false };
+      }
+
+      function savePrefs() {
+        try {
+          window.localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(prefs));
+        } catch (e) {
+          // Ignore
+        }
+      }
+
+      function formatEuro(num) {
+        var val = Number(num);
+        if (isNaN(val)) val = 0;
+        return val.toFixed(2).replace('.', ',') + ' €';
+      }
+
+      function escapeHtml(str) {
+        var div = document.createElement('div');
+        div.textContent = String(str);
+        return div.innerHTML;
+      }
+
+      // État global
+      var items = loadItems();
+      var prefs = loadPrefs();
+      var editingPriceId = null;
+
+      // État du scanner
+      var cameraStream = null;
+      var scanTimer = null;
+
+      // Références DOM
+      var elTabs = document.getElementById('tabs-bar');
+      var elList = document.getElementById('shopping-list');
+      var elEmpty = document.getElementById('empty-state');
+      var elProgressText = document.getElementById('progress-text');
+      var elProgressPct = document.getElementById('progress-percent');
+      var elProgressFill = document.getElementById('progress-fill');
+      var elBudgetTotal = document.getElementById('budget-total');
+      var elBudgetRem = document.getElementById('budget-remaining');
+      var elBudgetChecked = document.getElementById('budget-checked');
+      var elToggleBtn = document.getElementById('btn-toggle-checked');
+
+      // Remplir les menus déroulants des magasins
+      function populateStoreSelects() {
+        var optionsHtml = STORES.map(function (s) {
+          return '<option value="' + s.id + '">' + escapeHtml(s.name) + '</option>';
+        }).join('');
+        document.getElementById('add-store').innerHTML = optionsHtml;
+        document.getElementById('scan-store').innerHTML = optionsHtml;
+      }
+
+      function renderTabs() {
+        var tabs = [{ id: 'all', name: 'Tout voir' }];
+        for (var i = 0; i < STORES.length; i++) {
+          tabs.push({ id: STORES[i].id, name: STORES[i].name });
+        }
+
+        elTabs.innerHTML = tabs.map(function (t) {
+          var remaining = items.filter(function (item) {
+            return (t.id === 'all' || item.store === t.id) && !item.checked;
+          }).length;
+          var activeCls = prefs.activeStore === t.id ? ' active' : '';
+          return (
+            '<button type="button" class="tab-btn' + activeCls + '" data-tab="' + t.id + '">' +
+              '<span>' + escapeHtml(t.name) + '</span>' +
+              '<span class="tab-count">' + remaining + '</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        var buttons = elTabs.querySelectorAll('[data-tab]');
+        for (var j = 0; j < buttons.length; j++) {
+          buttons[j].addEventListener('click', function () {
+            prefs.activeStore = this.getAttribute('data-tab');
+            savePrefs();
+            render();
+          });
+        }
+      }
+
+      function renderStats() {
+        var total = items.length;
+        var checkedCount = 0;
+        var totalEuro = 0;
+        var remEuro = 0;
+        var checkedEuro = 0;
+
+        for (var i = 0; i < items.length; i++) {
+          var price = Number(items[i].price) || 0;
+          totalEuro += price;
+          if (items[i].checked) {
+            checkedCount++;
+            checkedEuro += price;
+          } else {
+            remEuro += price;
+          }
+        }
+
+        var pct = total === 0 ? 0 : Math.round((checkedCount / total) * 100);
+        elProgressText.textContent = checkedCount + ' / ' + total + ' article' + (checkedCount > 1 ? 's' : '') + ' coché' + (checkedCount > 1 ? 's' : '');
+        elProgressPct.textContent = pct + '%';
+        elProgressFill.style.width = pct + '%';
+
+        elBudgetTotal.textContent = formatEuro(totalEuro);
+        elBudgetRem.textContent = formatEuro(remEuro);
+        elBudgetChecked.textContent = formatEuro(checkedEuro);
+
+        if (prefs.hideChecked) {
+          elToggleBtn.textContent = 'Afficher cochés (' + checkedCount + ')';
+          elToggleBtn.classList.add('active-toggle');
+        } else {
+          elToggleBtn.textContent = 'Masquer les articles cochés';
+          elToggleBtn.classList.remove('active-toggle');
+        }
+      }
+
+      function renderList() {
+        var visibleStores = prefs.activeStore === 'all'
+          ? STORES
+          : STORES.filter(function (s) { return s.id === prefs.activeStore; });
+
+        var totalShown = 0;
+        var html = '';
+
+        for (var i = 0; i < visibleStores.length; i++) {
+          var store = visibleStores[i];
+          var storeItems = items.filter(function (it) { return it.store === store.id; });
+          var unchecked = storeItems.filter(function (it) { return !it.checked; });
+          var checked = storeItems.filter(function (it) { return it.checked; });
+          var ordered = prefs.hideChecked ? unchecked : unchecked.concat(checked);
+
+          if (ordered.length === 0) continue;
+          totalShown += ordered.length;
+
+          var storeTotal = storeItems.reduce(function (sum, it) { return sum + (Number(it.price) || 0); }, 0);
+          var storeRem = unchecked.reduce(function (sum, it) { return sum + (Number(it.price) || 0); }, 0);
+
+          html += '<section class="store-section">';
+          html +=   '<div class="store-header">';
+          html +=     '<div class="store-title-wrap">';
+          html +=       '<span class="store-badge">' + escapeHtml(store.badge) + '</span>';
+          html +=       '<h2 class="store-name">' + escapeHtml(store.name) + '</h2>';
+          html +=     '</div>';
+          html +=     '<div class="store-subtotal">';
+          html +=       '<div class="store-total-val">' + formatEuro(storeTotal) + '</div>';
+          html +=       '<div class="store-rem-val">' + (unchecked.length === 0 ? 'Terminé' : 'Reste ' + formatEuro(storeRem)) + '</div>';
+          html +=     '</div>';
+          html +=   '</div>';
+          html +=   '<div class="items-card">';
+
+          for (var j = 0; j < ordered.length; j++) {
+            var it = ordered[j];
+            html += '<div class="item-row' + (it.checked ? ' checked' : '') + '">';
+            html +=   '<label class="item-check-label">';
+            html +=     '<input type="checkbox" class="item-checkbox-native" data-check-id="' + escapeHtml(it.id) + '"' + (it.checked ? ' checked' : '') + '>';
+            html +=     '<span class="check-circle">&#10003;</span>';
+            html +=     '<span class="item-name">' + escapeHtml(it.name) + '</span>';
+            html +=   '</label>';
+            html +=   '<button type="button" class="price-btn" data-price-id="' + escapeHtml(it.id) + '" title="Modifier le prix">' + formatEuro(it.price) + '</button>';
+            html += '</div>';
+          }
+
+          html +=   '</div>';
+          html += '</section>';
+        }
+
+        elList.innerHTML = html;
+        if (totalShown === 0) {
+          elEmpty.classList.remove('hidden');
+        } else {
+          elEmpty.classList.add('hidden');
+        }
+
+        // Écouteurs cases à cocher
+        var checks = elList.querySelectorAll('[data-check-id]');
+        for (var c = 0; c < checks.length; c++) {
+          checks[c].addEventListener('change', function () {
+            var id = this.getAttribute('data-check-id');
+            for (var k = 0; k < items.length; k++) {
+              if (items[k].id === id) {
+                items[k].checked = this.checked;
+                break;
+              }
+            }
+            saveItems();
+            render();
+          });
+        }
+
+        // Écouteurs modification de prix
+        var priceBtns = elList.querySelectorAll('[data-price-id]');
+        for (var p = 0; p < priceBtns.length; p++) {
+          priceBtns[p].addEventListener('click', function () {
+            var id = this.getAttribute('data-price-id');
+            openPriceModal(id);
+          });
+        }
+      }
+
+      function render() {
+        renderTabs();
+        renderStats();
+        renderList();
+      }
+
+      // Gestion des modales
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('open');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+        if (id === 'modal-scan') stopCamera();
+      }
+
+      var closeButtons = document.querySelectorAll('[data-close]');
+      for (var b = 0; b < closeButtons.length; b++) {
+        closeButtons[b].addEventListener('click', function () {
+          closeModal(this.getAttribute('data-close'));
+        });
+      }
+
+      var backdrops = document.querySelectorAll('.modal-backdrop');
+      for (var m = 0; m < backdrops.length; m++) {
+        backdrops[m].addEventListener('click', function (e) {
+          if (e.target === this) closeModal(this.id);
+        });
+      }
+
+      // Bouton masquer/afficher cochés
+      elToggleBtn.addEventListener('click', function () {
+        prefs.hideChecked = !prefs.hideChecked;
+        savePrefs();
+        render();
+      });
+
+      document.getElementById('btn-show-checked-empty').addEventListener('click', function () {
+        prefs.hideChecked = false;
+        savePrefs();
+        render();
+      });
+
+      // Modale + Ajouter
+      document.getElementById('btn-open-add').addEventListener('click', function () {
+        if (prefs.activeStore !== 'all') {
+          document.getElementById('add-store').value = prefs.activeStore;
+        }
+        document.getElementById('add-name').value = '';
+        document.getElementById('add-price').value = '2.50';
+        openModal('modal-add');
+      });
+
+      document.getElementById('form-add').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('add-name').value.trim();
+        if (!name) return;
+        var store = document.getElementById('add-store').value;
+        var price = parseFloat(document.getElementById('add-price').value);
+        items.unshift({
+          id: 'custom_' + Date.now(),
+          store: store,
+          name: name,
+          price: isNaN(price) ? 0 : Math.max(0, price),
+          checked: false
+        });
+        saveItems();
+        closeModal('modal-add');
+        render();
+      });
+
+      // Modale Modifier le prix
+      function openPriceModal(id) {
+        var found = null;
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].id === id) { found = items[i]; break; }
+        }
+        if (!found) return;
+        editingPriceId = id;
+        document.getElementById('price-item-label').textContent = found.name;
+        document.getElementById('edit-price-input').value = (Number(found.price) || 0).toFixed(2);
+        openModal('modal-price');
+        setTimeout(function () {
+          var input = document.getElementById('edit-price-input');
+          input.focus();
+          input.select();
+        }, 80);
+      }
+
+      document.getElementById('form-price').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!editingPriceId) return;
+        var newPrice = parseFloat(document.getElementById('edit-price-input').value);
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].id === editingPriceId) {
+            items[i].price = isNaN(newPrice) ? 0 : Math.max(0, newPrice);
+            break;
+          }
+        }
+        editingPriceId = null;
+        saveItems();
+        closeModal('modal-price');
+        render();
+      });
+
+      // Modale Réinitialiser
+      document.getElementById('btn-open-reset').addEventListener('click', function () {
+        openModal('modal-reset');
+      });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', function () {
+        for (var i = 0; i < items.length; i++) {
+          items[i].checked = false;
+        }
+        saveItems();
+        closeModal('modal-reset');
+        render();
+      });
+
+      // Modale Scanner / Ajout rapide
+      var elVideo = document.getElementById('scanner-video');
+      var elScanStatus = document.getElementById('scanner-status');
+      var elBarcodeResult = document.getElementById('barcode-result');
+      var elStartCamBtn = document.getElementById('btn-start-cam');
+
+      document.getElementById('btn-open-scan').addEventListener('click', function () {
+        if (prefs.activeStore !== 'all') {
+          document.getElementById('scan-store').value = prefs.activeStore;
+        }
+        document.getElementById('scan-name').value = '';
+        document.getElementById('scan-price').value = '0.00';
+        elBarcodeResult.classList.remove('visible');
+        elBarcodeResult.textContent = '';
+        elScanStatus.textContent = "Pointe un code-barres avec ta caméra (si supporté) ou utilise l'ajout rapide ci-dessous.";
+        openModal('modal-scan');
+      });
+
+      function stopCamera() {
+        if (scanTimer) {
+          clearInterval(scanTimer);
+          scanTimer = null;
+        }
+        if (cameraStream) {
+          try {
+            var tracks = cameraStream.getTracks();
+            for (var i = 0; i < tracks.length; i++) {
+              tracks[i].stop();
+            }
+          } catch (e) {}
+          cameraStream = null;
+        }
+        elVideo.srcObject = null;
+        elVideo.classList.remove('active');
+        elStartCamBtn.textContent = 'Activer la caméra';
+      }
+
+      elStartCamBtn.addEventListener('click', function () {
+        if (cameraStream) {
+          stopCamera();
+          elScanStatus.textContent = 'Caméra arrêtée.';
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          elScanStatus.textContent = "Caméra indisponible sur ce navigateur. Utilise l'ajout rapide ci-dessous.";
+          return;
+        }
+
+        elScanStatus.textContent = 'Ouverture de la caméra...';
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+          .then(function (stream) {
+            cameraStream = stream;
+            elVideo.srcObject = stream;
+            elVideo.classList.add('active');
+            elVideo.play();
+            elStartCamBtn.textContent = 'Arrêter la caméra';
+
+            if ('BarcodeDetector' in window) {
+              var detector = new window.BarcodeDetector({
+                formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128']
+              });
+              elScanStatus.textContent = 'Scan en cours... place le code-barres face à la caméra.';
+              scanTimer = setInterval(function () {
+                if (!cameraStream) return;
+                detector.detect(elVideo).then(function (codes) {
+                  if (codes && codes.length > 0) {
+                    var val = codes[0].rawValue;
+                    elBarcodeResult.textContent = 'Code lu : ' + val;
+                    elBarcodeResult.classList.add('visible');
+                    var scanNameInput = document.getElementById('scan-name');
+                    if (!scanNameInput.value.trim()) {
+                      scanNameInput.value = 'Article (' + val + ')';
+                    }
+                    elScanStatus.textContent = 'Code-barres détecté ! Renseigne le nom et le prix en rayon.';
+                    stopCamera();
+                  }
+                }).catch(function () {});
+              }, 500);
+            } else {
+              elScanStatus.textContent = "Caméra active, mais la lecture auto de code-barres n'est pas supportée ici. Saisis le produit ci-dessous.";
+            }
+          })
+          .catch(function () {
+            elScanStatus.textContent = "Accès caméra refusé ou indisponible. Utilise l'ajout rapide ci-dessous.";
+          });
+      });
+
+      document.getElementById('form-scan-add').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('scan-name').value.trim();
+        if (!name) return;
+        var store = document.getElementById('scan-store').value;
+        var price = parseFloat(document.getElementById('scan-price').value);
+        items.unshift({
+          id: 'scan_' + Date.now(),
+          store: store,
+          name: name,
+          price: isNaN(price) ? 0 : Math.max(0, price),
+          checked: false
+        });
+        saveItems();
+        closeModal('modal-scan');
+        render();
+      });
+
+      // Initialisation immédiate
+      populateStoreSelects();
+      render();
+    })();
+  </script>
+</body>
+</html>
